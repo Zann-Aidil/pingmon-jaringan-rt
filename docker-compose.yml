@@ -1,0 +1,38 @@
+services:
+  mysql-pingmon:
+    image: mysql:8.0
+    container_name: mysql-pingmon-rt
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password_lokal_rt04
+      MYSQL_DATABASE: db_pingmon_rt
+    ports:
+      - "3307:3306"
+    volumes:
+      - data_mysql_pingmon:/var/lib/mysql
+      - ./sql/skema_pingmon.sql:/docker-entrypoint-initdb.d/01_skema_pingmon.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword_lokal_rt04"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aplikasi-pingmon:
+    build: .
+    container_name: app-pingmon-rt
+    restart: unless-stopped
+    depends_on:
+      mysql-pingmon:
+        condition: service_healthy
+    environment:
+      PORT: 3020
+      DB_HOST: mysql-pingmon
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: password_lokal_rt04
+      DB_NAME: db_pingmon_rt
+    ports:
+      - "3020:3020"
+
+volumes:
+  data_mysql_pingmon:

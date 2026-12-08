@@ -1,0 +1,171 @@
+{
+  "info": {
+    "name": "Pingmon Jaringan RT 04 API",
+    "description": "Koleksi pengujian endpoint CRUD inventaris akses poin RT/RW Net dan pengecekan koneksi TCP/ICMP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3020"
+    }
+  ],
+  "item": [
+    {
+      "name": "Cek Kesehatan Server",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/kesehatan",
+          "host": ["{{base_url}}"],
+          "path": ["api", "kesehatan"]
+        }
+      }
+    },
+    {
+      "name": "Ambil Semua Perangkat",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/perangkat",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat"]
+        }
+      }
+    },
+    {
+      "name": "Filter Perangkat Berdasarkan Blok Jalur",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/perangkat?kode_blok=GANG-MELATI",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat"],
+          "query": [
+            {
+              "key": "kode_blok",
+              "value": "GANG-MELATI"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pratinjau Pemetaan Oktet IP",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/blok-jalur/pratinjau?ip=192.168.13.9",
+          "host": ["{{base_url}}"],
+          "path": ["api", "blok-jalur", "pratinjau"],
+          "query": [
+            {
+              "key": "ip",
+              "value": "192.168.13.9"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Tambah Perangkat Baru",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_perangkat\": \"AP-Balai-Warga-RT04\",\n  \"alamat_ip\": \"192.168.13.12\",\n  \"port_pantau\": 80,\n  \"tipe_perangkat\": \"akses_poin\",\n  \"lokasi_pasang\": \"Atap Teras Balai Warga RT 04\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/perangkat",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat"]
+        }
+      }
+    },
+    {
+      "name": "Perbarui Data Perangkat",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_perangkat\": \"LiteBeam-Pos-Ronda-Timur\",\n  \"alamat_ip\": \"192.168.11.10\",\n  \"port_pantau\": 443,\n  \"tipe_perangkat\": \"akses_poin\",\n  \"lokasi_pasang\": \"Tiang Besi Pos Ronda Gang Melati\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/perangkat/2",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat", "2"]
+        }
+      }
+    },
+    {
+      "name": "Uji Ping Satu Perangkat",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/perangkat/1/ping",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat", "1", "ping"]
+        }
+      }
+    },
+    {
+      "name": "Uji Ping Semua Perangkat",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/perangkat/ping-semua",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat", "ping-semua"]
+        }
+      }
+    },
+    {
+      "name": "Ambil Riwayat Ping",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/riwayat-ping?batas=15",
+          "host": ["{{base_url}}"],
+          "path": ["api", "riwayat-ping"],
+          "query": [
+            {
+              "key": "batas",
+              "value": "15"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Hapus Perangkat",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/perangkat/5",
+          "host": ["{{base_url}}"],
+          "path": ["api", "perangkat", "5"]
+        }
+      }
+    }
+  ]
+}
