@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="terang">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemantau Ping Akses Poin RT/RW Net</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="tautan-loncat" href="#konten-utama">Loncat ke daftar akses poin</a>
+
+  <header class="kepala-halaman">
+    <div class="pembungkus baris-kepala">
+      <div>
+        <h1>Pemantau Koneksi Akses Poin RT 04</h1>
+        <p class="subjudul">Inventaris IP statis, pemetaan blok jalur warga, dan uji respons soket TCP/ICMP.</p>
+      </div>
+
+      <div class="aksi-kepala">
+        <span id="indikator-penyimpanan" class="label-penyimpanan" aria-live="polite">Penyimpanan: Memeriksa</span>
+        <button type="button" id="tombol-tema" class="tombol-sekunder" aria-pressed="false">
+          Gunakan Mode Gelap
+        </button>
+      </div>
+    </div>
+
+    <nav class="navigasi-utama" aria-label="Navigasi bagian panel">
+      <div class="pembungkus daftar-nav">
+        <a href="#bagian-perangkat">Daftar Akses Poin</a>
+        <a href="#bagian-formulir">Tambah atau Ubah IP</a>
+        <a href="#bagian-riwayat">Log Riwayat Ping</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="konten-utama" class="pembungkus ruang-utama">
+    <section id="bagian-perangkat" class="panel-utama" aria-labelledby="judul-daftar">
+      <div class="kepala-panel">
+        <div>
+          <h2 id="judul-daftar">Status Jalur Distribusi Perangkat</h2>
+          <p id="ringkasan-jumlah" class="teks-bantu">Memuat ringkasan perangkat terdaftar...</p>
+        </div>
+
+        <div class="kelompok-tombol">
+          <button type="button" id="tombol-muat-ulang" class="tombol-sekunder">Muat Ulang Data</button>
+          <button type="button" id="tombol-ping-semua" class="tombol-utama">Uji Ping Semua Perangkat</button>
+        </div>
+      </div>
+
+      <div class="baris-saring" role="group" aria-label="Penyaring daftar perangkat">
+        <div class="bidang-saring">
+          <label for="cari-perangkat">Cari Nama atau IP</label>
+          <input type="search" id="cari-perangkat" placeholder="Contoh: 192.168.11 atau Pos Ronda" autocomplete="off">
+        </div>
+
+        <div class="bidang-saring">
+          <label for="saring-blok">Filter Blok Jalur</label>
+          <select id="saring-blok">
+            <option value="">Semua Blok Jalur</option>
+            <option value="BLOK-INDUK">BLOK-INDUK (Backbone Operator)</option>
+            <option value="GANG-MELATI">GANG-MELATI (Distribusi Timur)</option>
+            <option value="GANG-KENANGA">GANG-KENANGA (Distribusi Tengah)</option>
+            <option value="FASUM-MUSHOLA">FASUM-MUSHOLA (Fasilitas Umum)</option>
+            <option value="GANG-CEMPAKA">GANG-CEMPAKA (Rumah Warga)</option>
+          </select>
+        </div>
+
+        <div class="bidang-saring">
+          <label for="saring-status">Filter Status Koneksi</label>
+          <select id="saring-status">
+            <option value="">Semua Status</option>
+            <option value="online">Aktif Normal</option>
+            <option value="gangguan">Latency Tinggi (&gt; 80 ms)</option>
+            <option value="timeout">Tidak Merespons</option>
+            <option value="belum_dicek">Belum Diuji</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="pesan-umpan-balik" class="kotak-umpan-balik tersembunyi" role="status" aria-live="polite"></div>
+
+      <div id="status-tabel-memuat" class="kotak-status" role="status" aria-live="polite">
+        Memuat daftar akses poin dan pemetaan jalur distribusi dari server...
+      </div>
+
+      <div id="status-tabel-galat" class="kotak-status kotak-galat tersembunyi" role="alert">
+        <p id="teks-galat-tabel">Gagal mengambil daftar perangkat dari server.</p>
+        <button type="button" id="tombol-coba-lagi" class="tombol-sekunder">Coba Muat Ulang</button>
+      </div>
+
+      <div id="status-tabel-kosong" class="kotak-status tersembunyi" role="status">
+        <p id="teks-kosong-tabel">Belum ada perangkat yang sesuai dengan filter saat ini.</p>
+        <button type="button" id="tombol-reset-saring" class="tombol-sekunder">Tampilkan Semua Perangkat</button>
+      </div>
+
+      <div id="wadah-tabel-perangkat" class="wadah-tabel tersembunyi">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Perangkat &amp; Lokasi</th>
+              <th scope="col">Alamat IP : Port</th>
+              <th scope="col">Blok Jalur Distribusi</th>
+              <th scope="col">Status &amp; Latency</th>
+              <th scope="col">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="isi-tabel-perangkat"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="tata-dua-kolom">
+      <section id="bagian-formulir" class="panel-sekunder" aria-labelledby="judul-formulir">
+        <h2 id="judul-formulir">Tambah Perangkat IP Statis</h2>
+        <p class="teks-bantu">Oktet ketiga alamat IPv4 diterjemahkan otomatis ke kode blok jalur warga.</p>
+
+        <form id="formulir-perangkat" novalidate>
+          <input type="hidden" id="id-edit-perangkat" value="">
+
+          <div class="bidang-input">
+            <label for="input-nama">Nama Perangkat</label>
+            <input type="text" id="input-nama" name="nama_perangkat" required minlength="3" maxlength="100" placeholder="Contoh: LiteBeam-Gang-Melati-02">
+          </div>
+
+          <div class="baris-input-ganda">
+            <div class="bidang-input">
+              <label for="input-ip">Alamat IPv4 Statis</label>
+              <input type="text" id="input-ip" name="alamat_ip" required placeholder="Contoh: 192.168.11.15" inputmode="decimal">
+            </div>
+
+            <div class="bidang-input">
+              <label for="input-port">Port Pantau TCP</label>
+              <input type="number" id="input-port" name="port_pantau" required min="1" max="65535" value="80">
+            </div>
+          </div>
+
+          <div id="pratinjau-blok" class="kotak-pratinjau" aria-live="polite">
+            Pratinjau jalur: ketik alamat IPv4 untuk melihat pemetaan blok distribusi.
+          </div>
+
+          <div class="bidang-input">
+            <label for="input-tipe">Kategori Perangkat</label>
+            <select id="input-tipe" name="tipe_perangkat">
+              <option value="akses_poin">Akses Poin Tiang</option>
+              <option value="router_utama">Router Utama / Gateway</option>
+              <option value="switch_distribusi">Switch / Konverter HTB</option>
+              <option value="repeater_warga">Repeater Rumah Warga</option>
+            </select>
+          </div>
+
+          <div class="bidang-input">
+            <label for="input-lokasi">Titik Lokasi Pasang</label>
+            <input type="text" id="input-lokasi" name="lokasi_pasang" required minlength="3" maxlength="120" placeholder="Contoh: Tiang Lampu Depan Rumah No. 14">
+          </div>
+
+          <p id="galat-formulir" class="pesan-galat-form tersembunyi" role="alert"></p>
+
+          <div class="kelompok-tombol-form">
+            <button type="submit" id="tombol-simpan" class="tombol-utama">Simpan Perangkat</button>
+            <button type="button" id="tombol-batal-edit" class="tombol-sekunder tersembunyi">Batalkan Perubahan</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="bagian-riwayat" class="panel-sekunder" aria-labelledby="judul-riwayat">
+        <div class="kepala-riwayat">
+          <div>
+            <h2 id="judul-riwayat">Log Riwayat Ping Terakhir</h2>
+            <p id="keterangan-filter-riwayat" class="teks-bantu">Menampilkan 15 catatan pengecekan terbaru.</p>
+          </div>
+          <button type="button" id="tombol-semua-riwayat" class="tombol-sekunder tersembunyi">Tampilkan Semua Log</button>
+        </div>
+
+        <div id="status-riwayat-memuat" class="kotak-status" role="status">
+          Memuat catatan riwayat ping...
+        </div>
+
+        <div id="status-riwayat-galat" class="kotak-status kotak-galat tersembunyi" role="alert">
+          Gagal membaca riwayat pengecekan dari server.
+        </div>
+
+        <div id="status-riwayat-kosong" class="kotak-status tersembunyi" role="status">
+          Belum ada catatan uji ping. Klik tombol Ping pada salah satu perangkat untuk merekam respons.
+        </div>
+
+        <ul id="daftar-riwayat-ping" class="daftar-riwayat tersembunyi"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="kaki-halaman">
+    <div class="pembungkus baris-kaki">
+      <p>Pingmon Jaringan RT 04. Dokumentasi REST API tersedia di folder <code>postman/</code>.</p>
+      <p>Lisensi MIT, Fauzan Aidil Luthfi (2026).</p>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

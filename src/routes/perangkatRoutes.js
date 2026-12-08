@@ -3,6 +3,7 @@
 const express = require('express');
 const db = require('../config/db');
 const { validasiAlamatIpv4, ujiKoneksiPerangkat } = require('../services/pingService');
+const { formatBarisPerangkat, terjemahkanBlokJalurIp } = require('../utils/polaBlokIp');
 
 const router = express.Router();
 
@@ -47,9 +48,18 @@ function validasiMuatanPerangkat(body) {
   };
 }
 
-router.get('/perangkat', async (_req, res) => {
+router.get('/perangkat', async (req, res) => {
   try {
-    const daftar = await db.ambilSemuaPerangkat();
+    const daftarMentah = await db.ambilSemuaPerangkat();
+    let daftar = daftarMentah.map(formatBarisPerangkat);
+
+    if (req.query.kode_blok) {
+      daftar = daftar.filter((item) => item.kode_blok === req.query.kode_blok);
+    }
+    if (req.query.status) {
+      daftar = daftar.filter((item) => item.status_koneksi === req.query.status);
+    }
+
     res.json({
       mode_penyimpanan: db.ambilModePenyimpanan(),
       total: daftar.length,
@@ -60,13 +70,18 @@ router.get('/perangkat', async (_req, res) => {
   }
 });
 
+router.get('/blok-jalur/pratinjau', (req, res) => {
+  const ip = typeof req.query.ip === 'string' ? req.query.ip.trim() : '';
+  return res.json({ data: terjemahkanBlokJalurIp(ip) });
+});
+
 router.get('/perangkat/:id', async (req, res) => {
   try {
     const perangkat = await db.ambilPerangkatBerdasarkanId(req.params.id);
     if (!perangkat) {
       return res.status(404).json({ galat: 'Perangkat tidak ditemukan.' });
     }
-    return res.json({ data: perangkat });
+    return res.json({ data: formatBarisPerangkat(perangkat) });
   } catch (err) {
     return res.status(500).json({ galat: 'Gagal membaca detail perangkat.', rincian: err.message });
   }
@@ -87,7 +102,10 @@ router.post('/perangkat', async (req, res) => {
     }
 
     const tersimpan = await db.tambahPerangkat(hasilValidasi.data);
-    return res.status(201).json({ pesan: 'Perangkat berhasil ditambahkan.', data: tersimpan });
+    return res.status(201).json({
+      pesan: 'Perangkat berhasil ditambahkan.',
+      data: formatBarisPerangkat(tersimpan)
+    });
   } catch (err) {
     return res.status(500).json({ galat: 'Gagal menyimpan perangkat baru.', rincian: err.message });
   }
@@ -113,7 +131,10 @@ router.put('/perangkat/:id', async (req, res) => {
     }
 
     const diperbarui = await db.perbaruiPerangkat(req.params.id, hasilValidasi.data);
-    return res.json({ pesan: 'Data perangkat berhasil diperbarui.', data: diperbarui });
+    return res.json({
+      pesan: 'Data perangkat berhasil diperbarui.',
+      data: formatBarisPerangkat(diperbarui)
+    });
   } catch (err) {
     return res.status(500).json({ galat: 'Gagal memperbarui perangkat.', rincian: err.message });
   }
@@ -137,7 +158,8 @@ router.post('/perangkat/ping-semua', async (_req, res) => {
     const hasil = await Promise.all(
       semua.map(async (item) => {
         const responsPing = await ujiKoneksiPerangkat(item.alamat_ip, item.port_pantau);
-        return db.simpanHasilPing(item.id, responsPing);
+        const tersimpan = await db.simpanHasilPing(item.id, responsPing);
+        return formatBarisPerangkat(tersimpan);
       })
     );
     return res.json({
@@ -162,7 +184,7 @@ router.post('/perangkat/:id/ping', async (req, res) => {
     return res.json({
       pesan: `Pengecekan ${perangkat.alamat_ip} selesai melalui ${responsPing.metode_cek.toUpperCase()}.`,
       hasil_ping: responsPing,
-      data: diperbarui
+      data: formatBarisPerangkat(diperbarui)
     });
   } catch (err) {
     return res.status(500).json({ galat: 'Gagal menjalankan uji ping perangkat.', rincian: err.message });
