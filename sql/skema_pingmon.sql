@@ -36,3 +36,35 @@ VALUES
   ('TP-Link-EAP110-Warung', '192.168.12.14', 80, 'akses_poin', 'Teras Warung Kelontong Gang Kenanga', 'gangguan', 138, NOW()),
   ('Switch-HTB-Mushola', '192.168.13.5', 80, 'switch_distribusi', 'Box Panel Mushola Al-Ikhlas', 'online', 7, NOW()),
   ('Totolink-N200RE-Warga08', '192.168.14.22', 80, 'repeater_warga', 'Rumah Ketua RT 04 Gang Cempaka', 'timeout', NULL, NOW());
+
+CREATE OR REPLACE VIEW v_perangkat_blok_jalur AS
+SELECT
+  id,
+  nama_perangkat,
+  alamat_ip,
+  port_pantau,
+  tipe_perangkat,
+  lokasi_pasang,
+  status_koneksi,
+  latency_terakhir_ms,
+  waktu_cek_terakhir,
+  CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(alamat_ip, '.', 3), '.', -1) AS UNSIGNED) AS oktet_segmen,
+  CASE
+    WHEN alamat_ip LIKE '192.168.10.%' THEN 'BLOK-INDUK'
+    WHEN alamat_ip LIKE '192.168.11.%' THEN 'GANG-MELATI'
+    WHEN alamat_ip LIKE '192.168.12.%' THEN 'GANG-KENANGA'
+    WHEN alamat_ip LIKE '192.168.13.%' THEN 'FASUM-MUSHOLA'
+    WHEN alamat_ip LIKE '192.168.14.%' THEN 'GANG-CEMPAKA'
+    WHEN alamat_ip LIKE '127.%' THEN 'LOKAL-UJI'
+    ELSE CONCAT('SEGMEN-', SUBSTRING_INDEX(SUBSTRING_INDEX(alamat_ip, '.', 3), '.', -1))
+  END AS kode_blok,
+  CASE
+    WHEN alamat_ip LIKE '192.168.10.%' THEN 'Jalur Backbone Rumah Operator'
+    WHEN alamat_ip LIKE '192.168.11.%' THEN 'Jalur Distribusi Timur Gang Melati'
+    WHEN alamat_ip LIKE '192.168.12.%' THEN 'Jalur Distribusi Tengah Gang Kenanga'
+    WHEN alamat_ip LIKE '192.168.13.%' THEN 'Jalur Fasilitas Umum dan Mushola'
+    WHEN alamat_ip LIKE '192.168.14.%' THEN 'Jalur Rumah Warga Gang Cempaka'
+    WHEN alamat_ip LIKE '127.%' THEN 'Antarmuka Loopback Pengujian Lokal'
+    ELSE 'Segmen Tambahan Jaringan'
+  END AS nama_jalur
+FROM perangkat_ap;
