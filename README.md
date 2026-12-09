@@ -45,4 +45,4 @@ Koleksi pengujian endpoint API siap pakai tersedia di `postman/pingmon_rt.postma
 
 ## Lisensi
 
-Proyek ini dilisensikan di bawah Lisensi MIT. Lihat berkas `LICENSE` untuk rincian hak cipta Fauzan Aidil Luthfi (2026).
+Proyek ini menggunakan [Apache License 2.0](LICENSE).
