@@ -45,4 +45,4 @@ Koleksi pengujian endpoint API siap pakai tersedia di `postman/pingmon_rt.postma
 
 ## Lisensi
 
-Proyek ini menggunakan [Apache License 2.0](LICENSE).
+Proyek ini menggunakan [GNU General Public License v3.0](LICENSE).
